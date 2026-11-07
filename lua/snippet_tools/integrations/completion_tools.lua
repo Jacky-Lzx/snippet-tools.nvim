@@ -1,6 +1,24 @@
 -- This adapter uses completion-tools' public provider/custom-engine contracts.
 -- Neither plugin needs to depend on the other at module-load time.
 local M = {}
+local function load()
+  return require("snippet_tools.bootstrap").ensure()
+end
+function M.expand(text, options)
+  return load().expand(text, {
+    indent = not (options and options.insert_text_mode),
+    expand_tabs = not options or options.insert_text_mode ~= 1,
+    join_undo = true,
+  })
+end
+function M.active(direction)
+  local engine = package.loaded.snippet_tools
+  return engine and engine.active(direction) or false
+end
+function M.jump(direction)
+  local engine = package.loaded.snippet_tools
+  return engine and engine.jump(direction) or false
+end
 function M.new()
   return {
     score_offset = 30,
@@ -9,6 +27,7 @@ function M.new()
         callback({ items = {} })
         return
       end
+      load()
       ctx.cache = ctx.cache or {}
       local items, seen = {}, {}
       for _, entry in ipairs(require("snippet_tools").available(ctx)) do
@@ -51,19 +70,9 @@ function M.options()
     providers = { snippets = M.new() },
     snippets = {
       preset = "default",
-      expand = function(text, options)
-        return require("snippet_tools").expand(text, {
-          indent = not (options and options.insert_text_mode),
-          expand_tabs = not options or options.insert_text_mode ~= 1,
-          join_undo = true,
-        })
-      end,
-      active = function(direction)
-        return require("snippet_tools").active(direction)
-      end,
-      jump = function(direction)
-        return require("snippet_tools").jump(direction)
-      end,
+      expand = M.expand,
+      active = M.active,
+      jump = M.jump,
     },
   }
 end

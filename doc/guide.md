@@ -401,3 +401,7 @@ and its own SnippetTools commands. `bootstrap.ensure()` explicitly initializes
 once and returns the engine; the `User SnippetToolsReady` event lets completion
 integrations refresh their keymaps. Optional `extends` maps filetypes to parent
 filetypes before setup. Direct `snippet_tools.setup(opts)` remains eager.
+
+## Completion integration lifecycle
+
+The completion-tools adapter `options()` remains cold until expansion or a provider request. Its `active()`/`jump()` queries never initialize the snippet engine. `expand()` normalizes LSP insert-text-mode and uses the snippet bootstrap on first use.

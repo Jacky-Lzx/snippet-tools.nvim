@@ -192,6 +192,10 @@ local function mapping(mode, key)
     end
   end
 end
+function M.is_configured()
+  return group ~= nil
+end
+
 function M.dispose()
   generation = generation + 1
   session.dispose()

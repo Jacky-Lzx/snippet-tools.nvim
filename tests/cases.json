@@ -245,6 +245,27 @@
       "requires": [
         "path:{root}/../completion-tools.nvim/lua/completion_tools/init.lua"
       ]
+    },
+    {
+      "name": "completion_adapter",
+      "suite": "unit",
+      "command": [
+        "{nvim}",
+        "--headless",
+        "-u",
+        "NONE",
+        "-i",
+        "NONE",
+        "--noplugin",
+        "-n",
+        "+set rtp^=.",
+        "-l",
+        "tests/completion_adapter.lua"
+      ],
+      "files": [
+        "tests/completion_adapter.lua"
+      ],
+      "timeout": 90
     }
   ],
   "support": {

@@ -2,14 +2,16 @@ local M = {}
 local options, group, initialized
 function M.ensure()
   local engine = require("snippet_tools")
-  if not initialized then
+  if not initialized or not engine.is_configured() then
     local opts = vim.deepcopy(options or {})
     local extends = opts.extends or {}
     opts.extends = nil
     for filetype, parents in pairs(extends) do
       engine.filetype_extend(filetype, parents)
     end
-    engine.setup(opts)
+    if options ~= nil or not engine.is_configured() then
+      engine.setup(opts)
+    end
     initialized = true
     vim.api.nvim_exec_autocmds("User", { pattern = "SnippetToolsReady", modeline = false })
   end
