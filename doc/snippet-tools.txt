@@ -1,22 +1,61 @@
-*snippet-tools.txt*              Standalone Lua snippet engine
+*snippet-tools.txt*	A pure Lua snippet engine with programmable nodes and collections.
 
-snippet-tools.nvim requires Neovim 0.11+. No native build is needed.
-See README.md for full examples, collection format and compatibility boundaries.
+==============================================================================
+CONTENTS                                                       *snippet-tools*
 
-SETUP                                                 *snippet-tools-setup*
+  Quick start         |snippet-tools-quickstart|
+  Commands            |snippet-tools-commands|
+  Options             |snippet-tools-options|
+  Lua API             |snippet-tools-api|
+  Lifecycle           |snippet-tools-lifecycle|
+  Troubleshooting     |snippet-tools-troubleshooting|
+
+==============================================================================
+QUICK START                                         *snippet-tools-quickstart*
+
+Requires Neovim 0.11+. No required dependencies, native build or background
+process. Completion integration is optional.
+
+>lua
+    require("snippet_tools").setup({ keymap = { ["<Tab>"] = "expand_or_jump", ["<S-Tab>"] = "jump_backward" } })
+<
+
+The example above selects a small working setup. Full defaults, options and
+feature contracts are documented in this reference. Public installation and
+package-manager examples are in README.md.
+
+==============================================================================
+TROUBLESHOOTING                                *snippet-tools-troubleshooting*
+
+Check the minimum Neovim version and feature dependencies first. Run
+:checkhealth snippet_tools to inspect availability. Global mappings shown in
+the README are configuration examples unless explicitly documented as plugin
+defaults. Keep one owner for each overridden UI or mapping.
+
+==============================================================================
+OPTIONS                                                *snippet-tools-options*
+
+Options are passed to require("snippet_tools").setup(opts). The quick start is
+an example, not a dump of defaults. Detailed configuration and examples follow
+below.
+
+snippet-tools.nvim requires Neovim 0.11+. No native build is needed. See
+README.md for full examples, collection format and compatibility boundaries.
+
+SETUP                                                    *snippet-tools-setup*
 
 Call require('snippet_tools').setup({ auto = true, paths = {}, keymap = {} }).
 Mappings are opt-in; requiring the module alone installs no mappings.
 
 keymap actions: expand_trigger, expand_or_jump, jump_forward, jump_backward,
-choice_next, choice_prev, stop. Keys operate in Insert and Select modes and fall
-back to previous global mappings. dispose() restores mappings still owned by
-the plugin. Buffer-local mappings retain precedence.
+choice_next, choice_prev, stop. Keys operate in Insert and Select modes and
+fall back to previous global mappings. dispose() restores mappings still owned
+by the plugin. Buffer-local mappings retain precedence.
 
 enabled=true|false|function(ctx) gates automatic/manual trigger matching for
 multi-engine setups. Explicit expand() and existing sessions remain available.
 
-COLLECTIONS                                           *snippet-tools-collections*
+COLLECTIONS                                        *snippet-tools-collections*
 
 add(filetype, definitions, {key = 'default'}) replaces a named collection.
 Each definition has trigger, body and optional description, preview, priority,
@@ -25,12 +64,13 @@ word, auto, hidden, pattern, condition(ctx, match), show_condition(ctx).
 body is an LSP-style string or a list of Lua nodes. pattern=true uses Lua
 patterns. word=true (default) requires a keyword boundary before the trigger.
 
-setup({paths={directory}}) loads directory/all.lua and directory/<filetype>.lua
-lazily. Each file returns definitions. filetype_extend(ft, parents) includes
-parent collections. reload() replaces current collections, including deletions.
-Only configured, trusted Lua collection files are executed.
+setup({paths={directory}}) loads directory/all.lua and
+directory/<filetype>.lua lazily. Each file returns definitions.
+filetype_extend(ft, parents) includes parent collections. reload() replaces
+current collections, including deletions. Only configured, trusted Lua
+collection files are executed.
 
-NODES                                                 *snippet-tools-nodes*
+NODES                                                    *snippet-tools-nodes*
 
 t(text)               literal text
 i(index, default)     editable field, index 0 is the final stop
@@ -39,45 +79,44 @@ c(index, branches)    alternatives of strings or nodes
 f(fn, deps)           computed text: fn(args, ctx) returns a string
 d(index, fn, deps)    generated nodes with local field indices
 
-Full names: text, insert, mirror, choice, func, dynamic.
-Each choice branch/dynamic result has local indices. Dependencies refer to the
-enclosing scope; args are strings. Declare all dependencies and use stable local
-indices to preserve edited generated fields. LSP nesting shares its string scope.
+Full names: text, insert, mirror, choice, func, dynamic. Each choice
+branch/dynamic result has local indices. Dependencies refer to the enclosing
+scope; args are strings. Declare all dependencies and use stable local indices
+to preserve edited generated fields. LSP nesting shares its string scope.
 
-TEMPLATES                                             *snippet-tools-fmt*
-                                                      *snippet-tools-fmta*
+TEMPLATES                                                  *snippet-tools-fmt*
+                                                          *snippet-tools-fmta*
 
 fmt(template, fields, opts?) uses {} slots; fmta(...) uses <> slots, leaving
-LaTeX braces literal. Both return native node lists. Example: >lua
-  local s = require('snippet_tools')
-  local body = s.fmta([[
-    \begin{<env>}
-      <body>
-    \end{<env>}
-  ]], {env = s.i(1, 'table'), body = s.i(0)})
+LaTeX braces literal. Both return native node lists. Example: >lua local s =
+require('snippet_tools') local body = s.fmta([[ \begin{<env>} <body>
+\end{<env>} ]], {env = s.i(1, 'table'), body = s.i(0)})
 <
 Slots may be automatic ({}), numbered ({2}) or named ({name}). Numbers index
 fields starting at one, independently of node indices. Explicit numbers reset
-the automatic counter; names leave it unchanged. Repeated indexed fields mirror
-normally without another navigation stop. Fields can be nodes, literal strings
-or node lists; a single node can replace the fields table.
+the automatic counter; names leave it unchanged. Repeated indexed fields
+mirror normally without another navigation stop. Fields can be nodes, literal
+strings or node lists; a single node can replace the fields table.
 
 Double delimiters to escape them: {{ / }} with fmt, << / >> with fmta.
 Inserted fields are not parsed. Template text and string fields are literal,
-including $1 and backslashes. No LuaSnip dependency or repeat_duplicates option.
+including $1 and backslashes. No LuaSnip dependency or repeat_duplicates
+option.
 
 Options: delimiters="{}" (fmt) or "<>" (fmta), trim_empty=true, dedent=true,
-indent_string="", strict=true. Delimiters must be two distinct ASCII characters.
-trim_empty removes surrounding whitespace-only lines; dedent removes common
-indentation; indent_string converts repeated line-prefix units into tabs after
-dedenting. Fields/options are not mutated. Missing fields and malformed templates
-always error; strict=false permits unused fields. Use trim_empty=false and
-dedent=false to preserve layout. Formatting loads lazily on first call; direct
-module access is require('snippet_tools.fmt').fmt / .fmta.
+indent_string="", strict=true. Delimiters must be two distinct ASCII
+characters. trim_empty removes surrounding whitespace-only lines; dedent
+removes common indentation; indent_string converts repeated line-prefix units
+into tabs after dedenting. Fields/options are not mutated. Missing fields and
+malformed templates always error; strict=false permits unused fields. Use
+trim_empty=false and dedent=false to preserve layout. Formatting loads lazily
+on first call; direct module access is require('snippet_tools.fmt').fmt /
+.fmta.
 
-API                                                   *snippet-tools-api*
+API                                                        *snippet-tools-api*
 
-expand(body, opts)     insert body; replace selected active field if applicable
+expand(body, opts)     insert body; replace selected active field if
+applicable
 expand_trigger()      expand matching manual trigger, return boolean
 expand_or_jump()      manual expansion or next field
 active(direction?)    check active session/available destination
@@ -86,8 +125,9 @@ stop()                end all sessions in current buffer, preserving text
 update()              synchronize dependencies immediately
 choices()             active alternatives and selected index
 change_choice(1|-1)   switch active alternative and retain edits
-select_choice()       choose through vim.ui.select, preserving picker-buffer state
-cut_selection()       cut Visual selection for the next snippet, preserving registers
+select_choice()       choose through vim.ui.select, preserving picker-buffer
+state cut_selection()       cut Visual selection for the next snippet,
+preserving registers
 get_selection(buf?)   return stored buffer-local selection
 clear_selection(buf?) clear stored selection
 available(ctx?)       visible literal definitions
@@ -95,18 +135,20 @@ context()             current query snapshot with shared cache
 inspect()             active/depth/current/range/pending/choices/nodes/fields
 dispose()             stop sessions and remove owned handlers/mappings
 
-expand options: range={{row,col},{end_row,end_col}} uses zero-based byte positions
-and an exclusive end. indent=false disables inherited indentation. expand_tabs=false
-preserves tabs. variables and resolve_variable(name) customize variable lookup;
-selected_text supplies TM_SELECTED_TEXT. join_undo=true joins an enclosing edit.
+expand options: range={{row,col},{end_row,end_col}} uses zero-based byte
+positions and an exclusive end. indent=false disables inherited indentation.
+expand_tabs=false preserves tabs. variables and resolve_variable(name)
+customize variable lookup; selected_text supplies TM_SELECTED_TEXT.
+join_undo=true joins an enclosing edit.
 
-LIFECYCLE                                             *snippet-tools-lifecycle*
+LIFECYCLE                                            *snippet-tools-lifecycle*
 
-Leaving the buffer or snippet region ends the session. Root $0 ends its session
-and resumes its parent. Completed snippets have no history jump list. Replacing
-a parent field discards its children. Undo behind the tracked sequence ends the
-session; redo restores text without recreating sessions. One undo of a manual
-or automatic expansion restores its trigger. Pasted text does not auto-expand.
+Leaving the buffer or snippet region ends the session. Root $0 ends its
+session and resumes its parent. Completed snippets have no history jump list.
+Replacing a parent field discards its children. Undo behind the tracked
+sequence ends the session; redo restores text without recreating sessions. One
+undo of a manual or automatic expansion restores its trigger. Pasted text does
+not auto-expand.
 
 Region checks include columns on the same line and remove every nested session
 the cursor has left. Insert mode allows typing at the end boundary; in Normal
@@ -117,54 +159,142 @@ COMMANDS                                              *snippet-tools-commands*
 
 :SnippetToolsInfo   Show the current session's state and live node counts.
 :SnippetToolsStop      End the current buffer's snippet sessions.
-:SnippetToolsReload    Reload current/inherited collections, removing deleted files.
+:SnippetToolsReload    Reload current/inherited collections, removing deleted
+files.
 :checkhealth snippet_tools
 
-Highlights: SnippetToolsPlaceholder and SnippetToolsActive.
-User events: SnippetToolsExpand and SnippetToolsEnter; data includes bufnr.
+Highlights: SnippetToolsPlaceholder and SnippetToolsActive. User events:
+SnippetToolsExpand and SnippetToolsEnter; data includes bufnr.
 
 DISPLAY                                               *snippet-tools-ext_opts*
 
-setup({ext_opts={insert={active={...},passive={...}},choice={...}}}) configures
-node decorations. Types: insert, exit, choice, dynamic, mirror and ["function"].
-active is the innermost session's current node; other live nodes are passive.
-Suspended parent fields become passive and reactivate when a child finishes.
+setup({ext_opts={insert={active={...},passive={...}},choice={...}}})
+configures node decorations. Types: insert, exit, choice, dynamic, mirror and
+["function"]. active is the innermost session's current node; other live nodes
+are passive. Suspended parent fields become passive and reactivate when a
+child finishes.
 
 Supported visual extmark options: hl_group, hl_eol, hl_mode, virt_text,
 virt_text_pos, virt_text_win_col, virt_text_hide, priority, sign_text,
-sign_hl_group, number_hl_group, line_hl_group, cursorline_hl_group.
-Active options inherit configured passive options. Arrays such as virt_text
-replace rather than concatenate. false removes an inherited option, except for
-the boolean options hl_eol/virt_text_hide. virt_text={} clears virtual text.
-exit inherits insert styles and overrides index-zero fields ($0), including
-implicit final stops and local zero fields in branches. Mirrors keep their type.
+sign_hl_group, number_hl_group, line_hl_group, cursorline_hl_group. Active
+options inherit configured passive options. Arrays such as virt_text replace
+rather than concatenate. false removes an inherited option, except for the
+boolean options hl_eol/virt_text_hide. virt_text={} clears virtual text. exit
+inherits insert styles and overrides index-zero fields ($0), including
+implicit final stops and local zero fields in branches. Mirrors keep their
+type.
 
-Virtual text defaults to end-of-line; virt_text_pos="inline" marks empty fields
-at their actual position. Signs require a visible signcolumn. Root $0 uses the
-exit style until exit. All decorations disappear with their node/session.
-Without ext_opts only the default highlights are used. Priorities default to
-130 (active) and 120 (passive). Range/gravity options cannot be overridden.
-EOL virtual text uses separate marks at priorities 120-125 to preserve order;
-range highlights and signs retain their configured priorities.
-Each line shows the first five EOL node markers, followed by ... only when more
-remain. The ellipsis uses the active hidden node's marker color, or the first
-hidden marker's color when none is active. Inline markers/signs are not capped.
-LuaSnip numeric node types, per-node overrides and visited states are unsupported.
+Virtual text defaults to end-of-line; virt_text_pos="inline" marks empty
+fields at their actual position. Signs require a visible signcolumn. Root $0
+uses the exit style until exit. All decorations disappear with their
+node/session. Without ext_opts only the default highlights are used.
+Priorities default to 130 (active) and 120 (passive). Range/gravity options
+cannot be overridden. EOL virtual text uses separate marks at priorities
+120-125 to preserve order; range highlights and signs retain their configured
+priorities. Each line shows the first five EOL node markers, followed by ...
+only when more remain. The ellipsis uses the active hidden node's marker
+color, or the first hidden marker's color when none is active. Inline
+markers/signs are not capped. LuaSnip numeric node types, per-node overrides
+and visited states are unsupported.
 
-INTEGRATION                                           *snippet-tools-completion*
+INTEGRATION                                         *snippet-tools-completion*
 
 require('snippet_tools.integrations.completion_tools').options() returns
-providers.snippets and snippets.expand/active/jump for completion-tools.setup().
-Use the default snippet preset and disable standalone mappings if completion
-owns Tab. The adapter also expands LSP snippet items and respects insertTextMode.
+providers.snippets and snippets.expand/active/jump for
+completion-tools.setup(). Use the default snippet preset and disable
+standalone mappings if completion owns Tab. The adapter also expands LSP
+snippet items and respects insertTextMode.
 
-LIMITATIONS                                           *snippet-tools-limitations*
+LIMITATIONS                                        *snippet-tools-limitations*
 
 Supported: tabstops, nested defaults, mirrors, choices, escaping, variables,
-common TM_* and CURRENT_* values, Lua computed and dynamic nodes.
-Unknown variables without defaults become editable fields.
-ECMAScript regex transformations are rejected; use Lua functions instead.
-LuaSnip DSL, VSCode package discovery, SnipMate files and LuaSnip history/restore
-APIs require migration. This is not a complete LSP snippet implementation.
+common TM_* and CURRENT_* values, Lua computed and dynamic nodes. Unknown
+variables without defaults become editable fields. ECMAScript regex
+transformations are rejected; use Lua functions instead. LuaSnip DSL, VSCode
+package discovery, SnipMate files and LuaSnip history/restore APIs require
+migration. This is not a complete LSP snippet implementation.
+
+==============================================================================
+PUBLIC API AND LIFECYCLE    *snippet-tools-reference-public-api-and-lifecycle*
+
+- `setup(opts)`, `dispose()` manage handlers and opt-in mappings. Definitions
+  persist.
+- `add(ft, definitions, opts)`, `filetype_extend(ft, parents)`, `reload()`
+  manage collections.
+- `expand(body, opts)` inserts at the cursor; in a selected active field it
+  replaces that field.
+- `expand_trigger()` returns whether a manual trigger expanded.
+- `expand_or_jump()` tries a manual trigger, then forward navigation.
+- `active(direction?)`, `jump(1|-1)`, `stop()`, `update()` manage the current
+  session.
+- `choices()` returns the active choice's node alternatives and selected
+  index.
+- `change_choice(1|-1)`, `choice_next()`, `choice_prev()` switch alternatives.
+- `select_choice()` uses `vim.ui.select`, preserving the session across picker
+  buffers.
+- `available(ctx?)`, `context()`, `inspect()` expose candidates and
+  diagnostics.
+
+Expansion options include `range = { {start_row, start_col}, {end_row,
+end_col} }` (zero-based byte positions, end exclusive), `indent = false`,
+`expand_tabs = false`, `variables`, `selected_text`, `resolve_variable(name)`
+and `join_undo = true` for an enclosing edit transaction. `body` is a raw
+snippet; custom Lua strings are literal text when supplied through `s.t()` or
+returned by a dynamic node.
+
+Moving outside the snippet or leaving the buffer ends the session. The range
+check includes columns on the same line and unwinds every nested session the
+cursor has left. In Insert mode the end boundary remains available for typing;
+in Normal mode the first character after the snippet is outside it. Navigation
+also checks the cursor before acting, even before cursor events run. Reaching
+root `$0` ends that session and resumes its parent. Undo ends a session when
+it moves behind its tracked undo sequence; redo restores text without
+recreating sessions. Replacing a whole parent field discards its old nested
+fields. Finished snippets are not retained in a history jump list. `stop()`
+preserves buffer text. While a field is selected, window folding is
+temporarily suspended so an asynchronous fold cannot widen the replacement
+range. The previous folding setting is restored when selection ends or the
+session stops.
+
+`:SnippetToolsInfo`, `:SnippetToolsStop`, `:SnippetToolsReload` and
+`:checkhealth snippet_tools` are available after setup. Highlights are
+`SnippetToolsPlaceholder` and `SnippetToolsActive`. The `User` events
+`SnippetToolsExpand` and `SnippetToolsEnter` expose expansion and field-entry
+transitions for integrations; their data includes `bufnr`.
+
+==============================================================================
+COMMAND OWNERSHIP                  *snippet-tools-reference-command-ownership*
+
+Commands belong to the plugin; choose global entry keys and short aliases in
+your configuration. Registration reports same-name conflicts without replacing
+user commands. Reconfiguration refreshes only commands still owned by this
+plugin, and cleanup preserves subsequent user replacements.
+
+==============================================================================
+SETUP CONTRACT                        *snippet-tools-reference-setup-contract*
+
+`setup(nil)` uses defaults. Configuration must be a table; caller-owned tables
+are copied before use. Invalid configuration types do not replace live
+handlers or commands. Repeating setup must not accumulate automatic
+registrations.
+
+Setup validates snippet paths/project settings and display options before
+disposing a working session. `dispose()` closes sessions, removes owned
+mappings, autocommands/commands and file-loaded definitions, resets setup
+options, and invalidates queued automatic expansion. User-registered
+definitions remain. It is safe to repeat; setup can initialize again from
+defaults.
+
+==============================================================================
+HEALTH AND INSPECTION          *snippet-tools-reference-health-and-inspection*
+
+Health reports actionable failures and a compact result for applicable checks.
+Disabled, optional and not-yet-activated features do not warn solely because
+they are inactive. Inspection does not configure plugins, start services or
+install dependencies. Use `:SnippetToolsInfo` for detailed configuration and
+runtime information.
+
+Test workflow (tests/README.md): registered suites, filtering, required
+fixtures and retained failure evidence.
 
 vim:tw=78:ts=8:noet:ft=help:norl:
