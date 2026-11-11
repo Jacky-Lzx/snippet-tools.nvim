@@ -81,6 +81,20 @@ with tempfile.TemporaryDirectory(prefix="snippet-tools-tui-") as temporary:
         send(b"\t!")
         wait(lambda s: s["lines"] == ["hello 中文 / 中文!!"] and not s["session"]["active"], "final stop")
 
+        for movement, mode in ((b"\x1b[C", "i"), (b"\x1b2l", "n")):
+            reset("manual_exit")
+            send(b"i" + f5)
+            selected = wait(lambda s: s["mode"] == "s" and "[field] tail" in s["screen"],
+                            "manual exit field rendered")
+            assert selected["session"]["current"] == "root/1", selected
+            send(b"X")
+            wait(lambda s: s["mode"] == "i" and s["lines"] == ["[X] tail"]
+                 and s["session"]["active"], "manual exit edited field")
+            send(movement)
+            wait(lambda s: s["mode"] == mode and s["cursor"] == [1, 3]
+                 and not s["session"]["active"] and "[X] tail" in s["screen"],
+                 "moving to interior final stop ends snippet in " + mode)
+
         reset("region")
         send(b"i" + f5)
         wait(lambda s: s["mode"] == "s" and s["session"]["range"] == [[0, 4], [0, 11]]

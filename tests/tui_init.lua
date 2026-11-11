@@ -58,6 +58,8 @@ function _G.snippet_tui_reset(kind)
     end
   elseif kind == "mirror" then
     fixture = "hello ${1:world} / $1!$0"
+  elseif kind == "manual_exit" then
+    fixture = "[${1:field}]$0 tail"
   elseif kind == "region" then
     fixture = "[${1:field}]$0"
     vim.api.nvim_buf_set_lines(0, 0, -1, false, { "pre  tail" })

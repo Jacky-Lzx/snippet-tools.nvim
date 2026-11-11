@@ -548,6 +548,7 @@ function M._selected(ticket)
   local session = tickets[ticket]
   if session then
     session.pending = false
+    session.cursor_pos, session.cursor_tick = cursor(), api.nvim_buf_get_changedtick(session.buf)
     tickets[ticket] = nil
     if session.finishing and top(session.buf) == session then
       M.stop(session.buf)
@@ -1008,6 +1009,7 @@ function M.check_cursor()
   end
   local mode = api.nvim_get_mode().mode
   local pos = cursor()
+  local arriving = false
   while session do
     if session.pending then
       return
@@ -1015,8 +1017,21 @@ function M.check_cursor()
     if mode ~= "s" and mode ~= "S" and mode ~= "\19" and mode ~= "v" and mode ~= "V" and mode ~= "\22" then
       release_selection(session)
     end
-    if session.finishing then
-      M.stop(session.buf)
+    local tick = api.nvim_buf_get_changedtick(session.buf)
+    local moved = arriving
+      or (session.cursor_pos and not equal(pos, session.cursor_pos) and session.cursor_tick == tick)
+    session.cursor_pos, session.cursor_tick = pos, tick
+    local exit = session.groups["root/0"]
+    local exit_pos = exit and range(session, exit)
+    -- Editing or selecting a field can share the final stop's position (e.g.
+    -- $1$2$0). Only an independent cursor move into that position finishes it.
+    local at_exit = moved and exit_pos and equal(pos, exit_pos)
+    arriving = at_exit
+    if session.finishing or at_exit then
+      M.update()
+      if top(session.buf) == session then
+        M.stop(session.buf)
+      end
       M.update()
     else
       local a, b = range(session, session.root)

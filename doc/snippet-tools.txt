@@ -143,8 +143,9 @@ join_undo=true joins an enclosing edit.
 
 LIFECYCLE                                            *snippet-tools-lifecycle*
 
-Leaving the buffer or snippet region ends the session. Root $0 ends its
-session and resumes its parent. Completed snippets have no history jump list.
+Leaving the buffer or snippet region ends the session. Jumping or moving the
+cursor to root $0 ends its session and resumes its parent. Completed snippets
+have no history jump list.
 Replacing a parent field discards its children. Undo behind the tracked
 sequence ends the session; redo restores text without recreating sessions. One
 undo of a manual or automatic expansion restores its trigger. Pasted text does
@@ -153,7 +154,10 @@ not auto-expand.
 Region checks include columns on the same line and remove every nested session
 the cursor has left. Insert mode allows typing at the end boundary; in Normal
 mode the first suffix character is outside the snippet. active() and jump()
-also check the cursor directly, before deferred cursor events run.
+also check the cursor directly, before deferred cursor events run. Selecting or
+editing another field that shares $0's position does not finish the snippet;
+moving away and back to $0 does. Local $0 fields inside choices/dynamic nodes
+only end their local navigation scope.
 
 COMMANDS                                              *snippet-tools-commands*
 
@@ -247,8 +251,9 @@ check includes columns on the same line and unwinds every nested session the
 cursor has left. In Insert mode the end boundary remains available for typing;
 in Normal mode the first character after the snippet is outside it. Navigation
 also checks the cursor before acting, even before cursor events run. Reaching
-root `$0` ends that session and resumes its parent. Undo ends a session when
-it moves behind its tracked undo sequence; redo restores text without
+root `$0` by navigation or an independent cursor move ends that session and
+resumes its parent. Undo ends a session when it moves behind its tracked undo
+sequence; redo restores text without
 recreating sessions. Replacing a whole parent field discards its old nested
 fields. Finished snippets are not retained in a history jump list. `stop()`
 preserves buffer text. While a field is selected, window folding is
