@@ -1,4 +1,5 @@
 local M = {}
+
 local registry = require("snippet_tools.registry")
 local session = require("snippet_tools.session")
 local config = { auto = true, keymap = {} }
@@ -16,6 +17,7 @@ local actions = {
   select_choice = true,
   stop = true,
 }
+
 local function load(filetype, reload, buf)
   return require("snippet_tools.loader").load(registry.filetypes(filetype), reload, buf)
 end
@@ -23,23 +25,29 @@ end
 local function termcode(key)
   return vim.api.nvim_replace_termcodes(key, true, false, true)
 end
+
 local function feed(key)
   vim.api.nvim_feedkeys(termcode(key), "in", false)
 end
+
 local function enabled(ctx)
   return config.enabled ~= false and (type(config.enabled) ~= "function" or config.enabled(ctx))
 end
+
 function M.get_selection(buf)
   return selections[buf or vim.api.nvim_get_current_buf()] or ""
 end
+
 function M.clear_selection(buf)
   selections[buf or vim.api.nvim_get_current_buf()] = nil
 end
+
 function M.cut_selection()
   local mode = vim.fn.mode()
   if mode ~= "v" and mode ~= "V" and mode ~= "\22" then
     return false
   end
+
   local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), {
     type = mode,
     exclusive = vim.o.selection == "exclusive",
@@ -85,6 +93,7 @@ function M.expand(body, options)
       { pattern = "SnippetToolsExpand", modeline = false, data = { bufnr = vim.api.nvim_get_current_buf() } }
     )
   end
+
   return expanded
 end
 
@@ -365,11 +374,15 @@ for name, fn in pairs(require("snippet_tools.nodes")) do
     M[name] = fn
   end
 end
+
 M.t, M.i, M.c, M.f, M.d, M.rep = M.text, M.insert, M.choice, M.func, M.dynamic, M.mirror
+
 function M.fmt(template, args, opts)
   return require("snippet_tools.fmt").fmt(template, args, opts)
 end
+
 function M.fmta(template, args, opts)
   return require("snippet_tools.fmt").fmta(template, args, opts)
 end
+
 return M

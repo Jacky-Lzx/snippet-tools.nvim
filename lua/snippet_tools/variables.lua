@@ -1,4 +1,5 @@
 local M = {}
+
 function M.snapshot(options)
   options = options or {}
   local name = vim.api.nvim_buf_get_name(0)
@@ -6,6 +7,7 @@ function M.snapshot(options)
   local date = os.date("*t")
   -- Neovim raises E348 when an empty line has no current word.
   local has_word, word = pcall(vim.fn.expand, "<cword>")
+
   return vim.tbl_extend("force", {
     TM_SELECTED_TEXT = options.selected_text or "",
     TM_CURRENT_LINE = vim.api.nvim_get_current_line(),
@@ -29,4 +31,5 @@ function M.snapshot(options)
     CURRENT_MONTH_NAME_SHORT = os.date("%b"),
   }, options.variables or {})
 end
+
 return M
