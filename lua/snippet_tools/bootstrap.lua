@@ -30,7 +30,7 @@ function M.setup(opts)
   vim.api.nvim_create_autocmd("InsertEnter", { group = group, callback = M.ensure })
   vim.api.nvim_create_autocmd(
     "CmdUndefined",
-    { group = group, pattern = "SnippetTools*", callback = M.ensure }
+    { group = group, pattern = "SnippetTools", callback = M.ensure }
   )
 end
 return M

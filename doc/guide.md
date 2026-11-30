@@ -223,7 +223,7 @@ return {
 ```
 
 `s.filetype_extend("markdown", { "tex" })` also loads inherited collections.
-Inheritance cycles are deduplicated. `:SnippetToolsReload` replaces collections
+Inheritance cycles are deduplicated. `:SnippetTools reload` replaces collections
 for the current filetype and its parents; deleting a collection removes its
 definitions on reload. `s.add(ft, definitions, { key = "project" })` replaces a
 named collection atomically. Omitting `key` replaces the `default` collection.
@@ -249,7 +249,7 @@ special, or outside-project buffers, even when another project buffer loaded the
 
 Project Lua is read with `vim.secure.read()`. New or changed files use Neovim's
 file-content trust flow: view the file, inspect it, run `:trust`, then return to
-the project buffer and run `:SnippetToolsReload`. Untrusted files are skipped
+the project buffer and run `:SnippetTools reload`. Untrusted files are skipped
 and are not repeatedly prompted while typing. Revocation or changed untrusted
 contents remove the old collection on reload. Global paths remain trusted user
 configuration and do not prompt.
@@ -259,7 +259,7 @@ Conditions still apply, so a rejected project match falls back to global
 definitions. The completion adapter deduplicates eligible triggers in that order.
 Named manual collections remain independent of directory-loaded collections.
 
-`:SnippetToolsReload` reloads the current buffer's applicable global/project files,
+`:SnippetTools reload` reloads the current buffer's applicable global/project files,
 parents and `all.lua`, discovers newly created files, and removes deleted files.
 Compilation or validation errors retain the previous good collection and report
 the failing path. Reload never replaces an active editing session or its fields.
@@ -267,7 +267,7 @@ Setup removes sources registered by the previous loader, while preserving manual
 added collections. Sources and their negative lookup results are cached; matching
 does not scan directories or stat files on each keypress.
 
-`:SnippetToolsInfo` adds `sources` (path, root, active scope, trust, load status,
+`:SnippetTools info` adds `sources` (path, root, active scope, trust, load status,
 definition count and error) and `definitions` (origin, priority and current matching
 winner) to the existing session information. Lua `add()` accepts optional `root`
 and `source` metadata; `remove(ft, key)` removes a named collection.

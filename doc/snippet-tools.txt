@@ -158,11 +158,13 @@ only end their local navigation scope.
 
 COMMANDS                                              *snippet-tools-commands*
 
-:SnippetToolsInfo   Show the current session's state and live node counts.
-:SnippetToolsStop      End the current buffer's snippet sessions.
-:SnippetToolsReload    Reload current/inherited collections, removing deleted
-files.
+:SnippetTools info     Show the current session's state and live node counts.
+:SnippetTools stop     End the current buffer's snippet sessions.
+:SnippetTools reload   Reload current and inherited collections, dropping
+                      definitions from deleted files.
 :checkhealth snippet_tools
+
+Type :SnippetTools followed by a space and <Tab> to complete the subcommand.
 
 Highlights: SnippetToolsPlaceholder and SnippetToolsActive. User events:
 SnippetToolsExpand and SnippetToolsEnter; data includes bufnr.
@@ -258,7 +260,7 @@ temporarily suspended so an asynchronous fold cannot widen the replacement
 range. The previous folding setting is restored when selection ends or the
 session stops.
 
-`:SnippetToolsInfo`, `:SnippetToolsStop`, `:SnippetToolsReload` and
+`:SnippetTools info`, `:SnippetTools stop`, `:SnippetTools reload` and
 `:checkhealth snippet_tools` are available after setup. Highlights are
 `SnippetToolsPlaceholder` and `SnippetToolsActive`. The `User` events
 `SnippetToolsExpand` and `SnippetToolsEnter` expose expansion and field-entry
@@ -267,10 +269,10 @@ transitions for integrations; their data includes `bufnr`.
 ==============================================================================
 COMMAND OWNERSHIP                  *snippet-tools-reference-command-ownership*
 
-Commands belong to the plugin; choose global entry keys and short aliases in
-your configuration. Registration reports same-name conflicts without replacing
-user commands. Reconfiguration refreshes only commands still owned by this
-plugin, and cleanup preserves subsequent user replacements.
+The plugin owns the :SnippetTools command. Choose global entry keys and
+short aliases in your configuration. Registration reports a conflict if
+another command already uses the name. Cleanup preserves subsequent user
+replacements.
 
 ==============================================================================
 SETUP CONTRACT                        *snippet-tools-reference-setup-contract*
@@ -293,7 +295,7 @@ HEALTH AND INSPECTION          *snippet-tools-reference-health-and-inspection*
 Health reports actionable failures and a compact result for applicable checks.
 Disabled, optional and not-yet-activated features do not warn solely because
 they are inactive. Inspection does not configure plugins, start services or
-install dependencies. Use `:SnippetToolsInfo` for detailed configuration and
+install dependencies. Use `:SnippetTools info` for detailed configuration and
 runtime information.
 
 Test workflow (tests/README.md): registered suites, filtering, required

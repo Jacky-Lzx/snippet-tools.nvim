@@ -20,7 +20,7 @@ assert(vim.deep_equal(before, vim.api.nvim_get_autocmds({ group = "SnippetTools"
 plugin.dispose()
 plugin.dispose()
 assert(vim.fn.exists("#SnippetTools") == 0)
-assert(vim.fn.exists(":SnippetToolsStop") == 0)
+assert(vim.fn.exists(":SnippetTools") == 0)
 plugin.setup(caller)
 plugin._auto(-1)
 plugin.dispose()

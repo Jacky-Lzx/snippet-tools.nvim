@@ -18,7 +18,7 @@ function M.check()
   local function problem(level, message, advice)
     issues[#issues + 1] = { level = level, message = message, advice = advice }
   end
-  if vim.fn.exists(":SnippetToolsInfo") == 0 then
+  if vim.fn.exists(":SnippetTools") == 0 then
     vim.health.info("Not configured; snippet lifecycle checks skipped.")
     return
   end
@@ -35,7 +35,7 @@ function M.check()
   if #issues == 0 then
     vim.health.ok("Snippet lifecycle handlers are installed.")
   end
-  vim.health.info("Details: :SnippetToolsInfo")
+  vim.health.info("Details: :SnippetTools info")
 end
 
 return M

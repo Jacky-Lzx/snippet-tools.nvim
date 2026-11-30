@@ -47,7 +47,7 @@ require("snippet_tools").add("lua", {
 ## Usage
 
 ```vim
-:SnippetToolsInfo
+:SnippetTools info
 ```
 
 In a Lua buffer, type `fn`, press Tab to expand, then fill and advance through

@@ -211,11 +211,9 @@ function M.dispose()
     vim.api.nvim_del_augroup_by_id(group)
     group = nil
   end
-  local commands = package.loaded["snippet_tools.user_command"]
+  local commands = package.loaded["snippet_tools.commands"]
   if commands then
-    for _, name in ipairs({ "SnippetToolsInfo", "SnippetToolsStop", "SnippetToolsReload" }) do
-      pcall(commands.delete, name)
-    end
+    commands.dispose()
   end
   for _, map in ipairs(maps) do
     local current = mapping(map.mode, map.key)
@@ -262,7 +260,7 @@ function M.setup(options)
   local loader = require("snippet_tools.loader")
   local prepared = loader.prepare(options.paths, options.project)
   require("snippet_tools.display").resolve(options.ext_opts)
-  local commands = require("snippet_tools.user_command")
+  local commands = require("snippet_tools.commands")
   M.dispose()
   require("snippet_tools.display").configure(options.ext_opts)
   config = { auto = options.auto ~= false, keymap = options.keymap or {}, enabled = options.enabled }
@@ -282,19 +280,10 @@ function M.setup(options)
       load(vim.bo[args.buf].filetype, false, args.buf)
     end,
   })
-  commands.create_many({
-    {
-      "SnippetToolsInfo",
-      function()
-        vim.notify(
-          vim.inspect(M.inspect()),
-          vim.log.levels.INFO,
-          { title = "snippet-tools.nvim", filetype = "lua" }
-        )
-      end,
-    },
-    { "SnippetToolsStop", M.stop },
-    { "SnippetToolsReload", M.reload },
+  commands.setup({
+    inspect = M.inspect,
+    stop = M.stop,
+    reload = M.reload,
   })
   local function highlights()
     vim.api.nvim_set_hl(0, "SnippetToolsPlaceholder", { default = true, link = "Visual" })

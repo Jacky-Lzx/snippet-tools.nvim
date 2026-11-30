@@ -1,40 +1,48 @@
-local registry = require("snippet_tools.user_command")
-local function exercise(buffer)
-  local function command()
-    return (buffer and vim.api.nvim_buf_get_commands(buffer, {}) or vim.api.nvim_get_commands({})).OwnedCommandFixture
-  end
-  local calls = 0
-  local stale = registry.create("OwnedCommandFixture", function(args)
-    assert(args.bang and args.args == "two words")
-    calls = calls + 1
-  end, { nargs = "?", bang = true, desc = "same description" }, buffer)
-  vim.cmd("OwnedCommandFixture! two words")
-  assert(calls == 1)
-  local cleanup = registry.create("OwnedCommandFixture", function()
-    calls = calls + 10
-  end, { desc = "same description" }, buffer)
-  stale()
-  vim.cmd("OwnedCommandFixture")
-  assert(calls == 11)
-  local create = vim.api.nvim_create_user_command
-  if buffer then
-    create = function(...)
-      vim.api.nvim_buf_create_user_command(buffer, ...)
-    end
-  end
-  create("OwnedCommandFixture", function() end, { desc = "same description" })
-  local user = command()
-  local ok, err = pcall(registry.create, "OwnedCommandFixture", function() end, { force = true }, buffer)
-  assert(not ok and tostring(err):find("Command already exists", 1, true))
-  cleanup()
-  registry.delete("OwnedCommandFixture", buffer)
-  assert(vim.deep_equal(user, command()))
-  if buffer then
-    vim.api.nvim_buf_del_user_command(buffer, "OwnedCommandFixture")
-  else
-    vim.api.nvim_del_user_command("OwnedCommandFixture")
-  end
+local plugin = require("snippet_tools")
+
+plugin.dispose()
+assert(not package.loaded["snippet_tools.commands"])
+
+plugin.setup()
+assert(vim.deep_equal(vim.fn.getcompletion("SnippetTools ", "cmdline"), { "info", "stop", "reload" }))
+assert(vim.deep_equal(vim.fn.getcompletion("SnippetTools re", "cmdline"), { "reload" }))
+assert(not pcall(vim.cmd, "SnippetTools"))
+assert(not pcall(vim.cmd, "SnippetTools unknown"))
+
+local info
+vim.notify = function(message, level, opts)
+  info = { message, level, opts }
 end
-exercise(nil)
-exercise(vim.api.nvim_get_current_buf())
-print("Command ownership: global/local scope, arguments, reload, conflict and stale cleanup passed")
+vim.cmd("SnippetTools info")
+assert(info[1] == vim.inspect(plugin.inspect()))
+assert(info[2] == vim.log.levels.INFO)
+assert(vim.deep_equal(info[3], { title = "snippet-tools.nvim", filetype = "lua" }))
+
+vim.cmd("SnippetTools reload")
+assert(plugin.expand("${1:field}$0"))
+assert(plugin.active())
+assert(not pcall(vim.cmd, "SnippetTools stop extra"))
+assert(plugin.active())
+vim.cmd("SnippetTools stop")
+assert(not plugin.active())
+
+local external_calls = 0
+vim.api.nvim_create_user_command("SnippetTools", function()
+  external_calls = external_calls + 1
+end, {})
+plugin.dispose()
+plugin.dispose()
+vim.cmd("SnippetTools")
+assert(external_calls == 1)
+
+local ok, err = pcall(plugin.setup)
+assert(not ok and tostring(err):find("Command already exists: SnippetTools", 1, true))
+vim.cmd("SnippetTools")
+assert(external_calls == 2)
+vim.api.nvim_del_user_command("SnippetTools")
+plugin.setup()
+vim.cmd("SnippetTools stop")
+plugin.dispose()
+assert(vim.fn.exists(":SnippetTools") == 0)
+
+print("Snippet commands: completion, dispatch, argument validation, ownership and setup retry passed")
