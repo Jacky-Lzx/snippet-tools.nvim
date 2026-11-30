@@ -19,12 +19,14 @@ function M.setup(actions)
   end
 
   cleanup = registry.create_group("SnippetTools", {
+    default = "menu",
+    menu = true,
     actions = {
       { name = "info", run = without_arguments(info) },
       { name = "stop", run = without_arguments(actions.stop) },
       { name = "reload", run = without_arguments(actions.reload) },
     },
-  }, { nargs = "+", desc = "Inspect, stop, or reload snippets" })
+  }, { desc = "Inspect, stop, or reload snippets" })
 end
 
 function M.dispose()

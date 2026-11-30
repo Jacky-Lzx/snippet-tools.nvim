@@ -158,13 +158,16 @@ only end their local navigation scope.
 
 COMMANDS                                              *snippet-tools-commands*
 
+:SnippetTools menu     Choose a subcommand and fill the command line.
 :SnippetTools info     Show the current session's state and live node counts.
 :SnippetTools stop     End the current buffer's snippet sessions.
 :SnippetTools reload   Reload current and inherited collections, dropping
                       definitions from deleted files.
 :checkhealth snippet_tools
 
-Type :SnippetTools followed by a space and <Tab> to complete the subcommand.
+:SnippetTools opens the same menu as :SnippetTools menu. Press <CR> after
+choosing an item to run the filled command. Type :SnippetTools followed by a
+space and <Tab> to complete the subcommand directly.
 
 Highlights: SnippetToolsPlaceholder and SnippetToolsActive. User events:
 SnippetToolsExpand and SnippetToolsEnter; data includes bufnr.

@@ -138,6 +138,7 @@ timer:start(
     local state = {
       lines = vim.api.nvim_buf_get_lines(0, 0, -1, false),
       mode = vim.api.nvim_get_mode().mode,
+      cmdline = vim.fn.getcmdline(),
       cursor = vim.api.nvim_win_get_cursor(0),
       session = s.inspect(),
       screen = table.concat(cells),

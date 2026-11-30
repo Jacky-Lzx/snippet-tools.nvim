@@ -66,6 +66,14 @@ with tempfile.TemporaryDirectory(prefix="snippet-tools-tui-") as temporary:
     f5, f6, f7, f8 = b"\x1b[15~", b"\x1b[17~", b"\x1b[18~", b"\x1b[19~"
     try:
         wait(lambda s: s["mode"] == "n", "startup")
+        send(b":SnippetTools\r")
+        wait(lambda s: all(item in output for item in (b"1: info", b"2: stop", b"3: reload")),
+             "snippet command menu")
+        send(b"3\r")
+        wait(lambda s: s["cmdline"] == "SnippetTools reload ", "menu fills the command line")
+        send(b"\r")
+        wait(lambda s: s["mode"] == "n" and not s["cmdline"], "confirm the selected command")
+
         reset("project")
         send(b"ipj\t")
         wait(lambda s: s["mode"] == "s" and s["lines"] == ["[value]=value"], "project wins global trigger")

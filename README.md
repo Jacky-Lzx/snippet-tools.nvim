@@ -46,6 +46,8 @@ require("snippet_tools").add("lua", {
 
 ## Usage
 
+Run `:SnippetTools` to choose a subcommand, then press Enter to run it.
+
 ```vim
 :SnippetTools info
 ```
