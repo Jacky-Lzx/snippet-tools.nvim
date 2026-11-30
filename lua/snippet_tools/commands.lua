@@ -2,13 +2,6 @@ local M = {}
 local registry = require("base_tools.user_command").new()
 local cleanup
 
-local function without_arguments(run)
-  return function(args)
-    assert(#args.fargs == 1, "Usage: SnippetTools " .. args.fargs[1])
-    return run()
-  end
-end
-
 function M.setup(actions)
   local function info()
     vim.notify(
@@ -22,9 +15,9 @@ function M.setup(actions)
     default = "menu",
     menu = true,
     actions = {
-      { name = "info", run = without_arguments(info) },
-      { name = "stop", run = without_arguments(actions.stop) },
-      { name = "reload", run = without_arguments(actions.reload) },
+      { name = "info", run = info, nargs = 0 },
+      { name = "stop", run = actions.stop, nargs = 0 },
+      { name = "reload", run = actions.reload, nargs = 0 },
     },
   }, { desc = "Inspect, stop, or reload snippets" })
 end

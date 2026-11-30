@@ -1,24 +1,10 @@
+local path = require("base_tools.path")
 local M = {}
 local buffers = {}
 
--- Resolve the existing ancestor as well, so newly named files and symlinked
--- project paths use the same scope before their first write.
-function M.normalize(path)
-  local absolute = vim.fn.fnamemodify(vim.fn.expand(path), ":p"):gsub("/+$", "")
-  absolute = absolute ~= "" and vim.fs.normalize(absolute) or "/"
-  local ancestor, suffix = absolute, {}
-  while true do
-    local real = vim.uv.fs_realpath(ancestor)
-    if real then
-      return vim.fs.normalize(real .. (#suffix > 0 and "/" .. table.concat(suffix, "/") or ""))
-    end
-    local parent = vim.fs.dirname(ancestor)
-    if not parent or parent == ancestor then
-      return absolute
-    end
-    table.insert(suffix, 1, vim.fs.basename(ancestor))
-    ancestor = parent
-  end
+function M.normalize(value, cwd)
+  local expanded = vim.fn.expand(value)
+  return path.absolute(expanded ~= "" and expanded or ".", { cwd = cwd, symlinks = "all" })
 end
 
 function M.buffer(buf)
@@ -31,7 +17,7 @@ function M.buffer(buf)
     return nil
   end
   if not buffers[buf] or buffers[buf].name ~= name then
-    buffers[buf] = { name = name, path = M.normalize(name) }
+    buffers[buf] = { name = name, path = path.absolute(name, { symlinks = "all" }) }
   end
   return buffers[buf].path
 end

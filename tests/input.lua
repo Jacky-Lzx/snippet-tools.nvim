@@ -594,6 +594,21 @@ local ok, err = xpcall(function()
       vim.keymap.del('i','<Tab>')
     ]])
   end)
+  test("snippet mapping fallback preserves expression keycodes and typed input order", function()
+    lua([[
+      local s=require('snippet_tools');s.dispose()
+      vim.keymap.set('i','<F9>',function()return '<Left>'end,{expr=true})
+      vim.keymap.set('i','<F10>',function()return '<Left>'end,{expr=true,replace_keycodes=false})
+      s.setup({keymap={['<F9>']='expand_or_jump',['<F10>']='expand_or_jump'}})
+    ]])
+    input("iab<F9>X<F10>Y<Esc>")
+    wait("return vim.api.nvim_get_current_line()=='aX<Left>Yb' and vim.fn.mode()=='n'")
+    lua([[
+      require('snippet_tools').dispose()
+      vim.keymap.del('i','<F9>')
+      vim.keymap.del('i','<F10>')
+    ]])
+  end)
   test("actual Beamer example links widths and edits both column bodies", function()
     lua([[
       local s=require('snippet_tools');vim.bo.filetype='tex'

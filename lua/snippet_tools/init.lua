@@ -1,33 +1,20 @@
 local M = {}
 
+local keymap = require("base_tools.keymap")
+local keys = require("base_tools.keys")
 local registry = require("snippet_tools.registry")
 local session = require("snippet_tools.session")
-local config = { auto = true, keymap = {} }
+local config = {}
 local group, maps, auto_pending = nil, {}, false
 local generation = 0
 local auto_guard = {}
 local selections = {}
-local actions = {
-  expand_trigger = true,
-  expand_or_jump = true,
-  jump_forward = true,
-  jump_backward = true,
-  choice_next = true,
-  choice_prev = true,
-  select_choice = true,
-  stop = true,
-}
-
 local function load(filetype, reload, buf)
   return require("snippet_tools.loader").load(registry.filetypes(filetype), reload, buf)
 end
 
-local function termcode(key)
-  return vim.api.nvim_replace_termcodes(key, true, false, true)
-end
-
 local function feed(key)
-  vim.api.nvim_feedkeys(termcode(key), "in", false)
+  vim.api.nvim_feedkeys(keys.encode(key), "in", false)
 end
 
 local function enabled(ctx)
@@ -194,13 +181,6 @@ function M._auto(version)
   end
 end
 
-local function mapping(mode, key)
-  for _, map in ipairs(vim.api.nvim_get_keymap(mode)) do
-    if termcode(map.lhs) == termcode(key) then
-      return map
-    end
-  end
-end
 function M.is_configured()
   return group ~= nil
 end
@@ -224,55 +204,28 @@ function M.dispose()
   if commands then
     commands.dispose()
   end
-  for _, map in ipairs(maps) do
-    local current = mapping(map.mode, map.key)
-    if current and current.callback == map.callback then
-      vim.keymap.del(map.mode, map.key)
-      if map.previous then
-        vim.fn.mapset(
-          map.mode,
-          false,
-          vim.tbl_extend("keep", map.previous, { abbr = 0, buffer = 0, mode = map.mode, scriptversion = 1 })
-        )
-      end
-    end
+  for index = #maps, 1, -1 do
+    maps[index]()
   end
   maps, auto_guard, selections = {}, {}, {}
   auto_pending = false
-  config = { auto = true, keymap = {} }
+  config = {}
 end
 
 function M.setup(options)
-  assert(options == nil or type(options) == "table", "snippet-tools.nvim: setup expects a table")
-  options = vim.deepcopy(options or {})
-  options = options or {}
   assert(vim.fn.has("nvim-0.12") == 1, "snippet-tools requires Neovim 0.12+")
-  assert(options.auto == nil or type(options.auto) == "boolean", "snippet-tools: auto must be boolean")
   assert(
-    options.enabled == nil or type(options.enabled) == "boolean" or type(options.enabled) == "function",
-    "snippet-tools: enabled must be a boolean or function"
+    vim.version.ge(require("base_tools").version, "0.1.8"),
+    "snippet-tools requires base-tools.nvim 0.1.8+"
   )
-  assert(
-    options.keymap == nil or options.keymap == false or type(options.keymap) == "table",
-    "snippet-tools: invalid keymap"
-  )
-  assert(options.paths == nil or type(options.paths) == "table", "snippet-tools: paths must be a list")
-  for _, path in ipairs(options.paths or {}) do
-    assert(type(path) == "string", "snippet-tools: snippet paths must be strings")
-  end
-  for key, action in pairs(options.keymap or {}) do
-    assert(
-      type(key) == "string" and actions[action],
-      "snippet-tools: invalid keymap action " .. tostring(action)
-    )
-  end
+  options = require("snippet_tools.config"):resolve(options)
   local loader = require("snippet_tools.loader")
   local prepared = loader.prepare(options.paths, options.project)
   require("snippet_tools.display").resolve(options.ext_opts)
   local commands = require("snippet_tools.commands")
   M.dispose()
   require("snippet_tools.display").configure(options.ext_opts)
-  config = { auto = options.auto ~= false, keymap = options.keymap or {}, enabled = options.enabled }
+  config = { auto = options.auto, enabled = options.enabled }
   group = vim.api.nvim_create_augroup("SnippetTools", { clear = true })
   loader.apply(prepared)
   load(vim.bo.filetype)
@@ -329,29 +282,15 @@ function M.setup(options)
       end
     end,
   })
-  for key, action in pairs(config.keymap) do
-    assert(type(M[action]) == "function", "snippet-tools: invalid keymap action " .. tostring(action))
+  for key, action in pairs(options.keymap or {}) do
     for _, mode in ipairs({ "i", "s" }) do
-      local map = { mode = mode, key = key, previous = mapping(mode, key) }
-      map.callback = function()
-        local result = M[action](action == "jump_backward" and -1 or nil)
-        if result then
-          return
+      local cleanup, previous, installed
+      cleanup, previous, installed = keymap.install(mode, key, function()
+        if not M[action](action == "jump_backward" and -1 or nil) then
+          keymap.replay(installed.lhs, previous)
         end
-        if map.previous and map.previous.callback then
-          local value = map.previous.callback()
-          if map.previous.expr == 1 and value then
-            feed(value)
-          end
-        elseif map.previous and map.previous.rhs and map.previous.rhs ~= "" then
-          local value = map.previous.expr == 1 and vim.api.nvim_eval(map.previous.rhs) or map.previous.rhs
-          vim.api.nvim_feedkeys(termcode(value), map.previous.noremap == 0 and "im" or "in", false)
-        else
-          feed(key)
-        end
-      end
-      vim.keymap.set(mode, key, map.callback, { silent = true, desc = "snippet-tools " .. action })
-      maps[#maps + 1] = map
+      end, { silent = true, desc = "snippet-tools " .. action })
+      maps[#maps + 1] = cleanup
     end
   end
   return M

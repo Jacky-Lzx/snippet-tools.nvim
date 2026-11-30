@@ -2,37 +2,23 @@ local M = {}
 local path = require("snippet_tools.path")
 local sources = {}
 
-local function directories(value, label)
-  assert(type(value) == "table" and vim.islist(value), "snippet-tools: " .. label .. " must be a list")
-  for _, directory in ipairs(value) do
-    assert(
-      type(directory) == "string" and directory ~= "",
-      "snippet-tools: snippet paths must be nonempty strings"
-    )
-  end
-  return value
-end
-
 function M.prepare(global_paths, project)
   local next_sources, seen = {}, {}
   local function add(directory, root)
-    local absolute = path.normalize(directory)
+    local absolute = path.normalize(directory, root)
     local key = (root or "") .. "\0" .. absolute
     if not seen[key] then
       seen[key] = true
       next_sources[#next_sources + 1] = { path = absolute, root = root, files = {} }
     end
   end
-  for _, directory in ipairs(directories(global_paths or {}, "paths")) do
+  for _, directory in ipairs(global_paths) do
     add(directory)
   end
-  if project and project ~= false then
-    assert(type(project) == "table", "snippet-tools: project must be a table or false")
-    assert(type(project.root) == "string" and project.root ~= "", "snippet-tools: project.root is required")
+  if project then
     local root = path.normalize(project.root)
-    for _, directory in ipairs(directories(project.paths or { ".nvim/snippets" }, "project.paths")) do
-      local expanded = vim.fn.expand(directory)
-      add(expanded:match("^/") and expanded or root .. "/" .. expanded, root)
+    for _, directory in ipairs(project.paths or { ".nvim/snippets" }) do
+      add(directory, root)
     end
   end
   return next_sources
@@ -49,7 +35,8 @@ function M.apply(next_sources)
 end
 
 function M.setup(global_paths, project)
-  M.apply(M.prepare(global_paths, project))
+  local options = require("snippet_tools.config"):resolve({ paths = global_paths, project = project })
+  M.apply(M.prepare(options.paths, options.project))
 end
 
 function M.dispose()

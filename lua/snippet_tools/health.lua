@@ -6,7 +6,11 @@ function M.check()
     vim.health.error("Neovim 0.12+ is required", { "Upgrade Neovim" })
     return
   end
-  local ok, err = pcall(require, "base_tools.user_command")
+  local ok, err = pcall(function()
+    local version = require("base_tools").version
+    assert(vim.version.ge(version, "0.1.8"), "base-tools.nvim 0.1.8+ is required (found " .. version .. ")")
+    require("base_tools.user_command")
+  end)
   if not ok then
     vim.health.error(
       "Could not load base-tools.nvim: " .. tostring(err),

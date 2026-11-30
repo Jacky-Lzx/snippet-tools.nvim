@@ -13,6 +13,8 @@ assert(#vim.api.nvim_get_autocmds({}) == #handlers, "Repeated setup duplicated a
 print("snippet-tools.nvim: setup input isolation, invalid configuration and registration lifetime passed")
 
 local before = vim.api.nvim_get_autocmds({ group = "SnippetTools" })
+assert(not pcall(plugin.setup, { keymap = { ["<Tab>"] = "missing" } }))
+assert(not pcall(plugin.setup, { paths = { [2] = "not a list" } }))
 assert(not pcall(plugin.setup, { project = { root = false } }))
 assert(vim.deep_equal(before, vim.api.nvim_get_autocmds({ group = "SnippetTools" })))
 assert(not pcall(plugin.setup, { ext_opts = { insert = { active = { priority = -1 } } } }))

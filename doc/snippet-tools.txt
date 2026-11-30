@@ -13,7 +13,7 @@ CONTENTS                                                       *snippet-tools*
 ==============================================================================
 QUICK START                                         *snippet-tools-quickstart*
 
-Requires Neovim 0.12+ and base-tools.nvim on 'runtimepath'. Completion
+Requires Neovim 0.12+ and base-tools.nvim 0.1.8+ on 'runtimepath'. Completion
 integration is optional.
 
 >lua

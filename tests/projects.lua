@@ -73,7 +73,13 @@ return {
 )
 write(project .. "/snippets/rust.lua", "error('Unrelated filetype executed')")
 buffer(project .. "/new.lua")
-s.setup({ paths = { global }, project = { root = project, paths = { "snippets" } }, keymap = false })
+vim.env.SNIPPET_TEST_SOURCES = root
+vim.env.SNIPPET_TEST_PROJECT_NAME = "project"
+s.setup({
+  paths = { "$SNIPPET_TEST_SOURCES/global" },
+  project = { root = "$SNIPPET_TEST_SOURCES/project", paths = { "snippets" } },
+  keymap = false,
+})
 
 case("untrusted project Lua stays unexecuted and is not prompted on every input", function()
   assert(prompts == 1 and not _G.project_executions)
@@ -115,7 +121,11 @@ end)
 
 case("buffers outside the project, sibling prefixes and unnamed buffers remain isolated", function()
   local previous = find("same")
-  for _, name in ipairs({ root .. "/other.lua", root .. "/project-other/new.lua" }) do
+  for _, name in ipairs({
+    root .. "/other.lua",
+    root .. "/project-other/new.lua",
+    root .. "/$SNIPPET_TEST_PROJECT_NAME/new.lua",
+  }) do
     buffer(name)
     assert(find("same").root == nil and not find("auto", true))
     assert(not s.expand_definition(previous, nil, { keep_trigger = true }))

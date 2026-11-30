@@ -1,35 +1,28 @@
 local api = vim.api
+local keys = require("base_tools.keys")
+local window = require("base_tools.window")
 local M = {}
 local ns = api.nvim_create_namespace("snippet-tools")
 local eol_ns = api.nvim_create_namespace("snippet-tools.eol")
 local display = require("snippet_tools.display")
 local stacks, attached, tickets, marks = {}, {}, {}, {}
 local serial, mutating = 0, false
-local fold_locks = {}
 local sync
+
+local function release_selection(session)
+  local cleanup = session.release_fold
+  session.fold_win, session.release_fold = nil, nil
+  if cleanup then
+    cleanup()
+  end
+end
+
 local function protect_selection(session)
   local win = api.nvim_get_current_win()
-  local lock = fold_locks[win]
-  if not lock then
-    lock = { before = vim.wo[win].foldenable, owners = {} }
-    fold_locks[win] = lock
-  end
-  lock.owners[session], session.fold_win = true, win
-  vim.wo[win].foldenable = false
-end
-local function release_selection(session)
-  local win = session.fold_win
-  local lock = win and fold_locks[win]
-  session.fold_win = nil
-  if not lock then
-    return
-  end
-  lock.owners[session] = nil
-  if not next(lock.owners) then
-    if api.nvim_win_is_valid(win) and not vim.wo[win].foldenable then
-      vim.wo[win].foldenable = lock.before
-    end
-    fold_locks[win] = nil
+  if session.fold_win ~= win or vim.wo[win].foldenable then
+    release_selection(session)
+    session.release_fold = window.override_options(win, { foldenable = false })
+    session.fold_win = win
   end
 end
 
@@ -541,8 +534,8 @@ function M.stop(buf, all)
   end
 end
 
-local function feed(keys)
-  api.nvim_feedkeys(api.nvim_replace_termcodes(keys, true, false, true), "in", false)
+local function feed(notation)
+  api.nvim_feedkeys(keys.encode(notation), "in", false)
 end
 function M._selected(ticket)
   local session = tickets[ticket]
