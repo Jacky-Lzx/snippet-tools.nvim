@@ -13,8 +13,8 @@ CONTENTS                                                       *snippet-tools*
 ==============================================================================
 QUICK START                                         *snippet-tools-quickstart*
 
-Requires Neovim 0.11+. No required dependencies, native build or background
-process. Completion integration is optional.
+Requires Neovim 0.12+ and base-tools.nvim on 'runtimepath'. Completion
+integration is optional.
 
 >lua
     require("snippet_tools").setup({ keymap = { ["<Tab>"] = "expand_or_jump", ["<S-Tab>"] = "jump_backward" } })
@@ -38,9 +38,6 @@ OPTIONS                                                *snippet-tools-options*
 Options are passed to require("snippet_tools").setup(opts). The quick start is
 an example, not a dump of defaults. Detailed configuration and examples follow
 below.
-
-snippet-tools.nvim requires Neovim 0.11+. No native build is needed. See
-README.md for full examples, collection format and compatibility boundaries.
 
 SETUP                                                    *snippet-tools-setup*
 

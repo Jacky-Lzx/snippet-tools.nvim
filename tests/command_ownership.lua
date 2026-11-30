@@ -1,4 +1,3 @@
-vim.opt.rtp:prepend(vim.fn.getcwd())
 local registry = require("snippet_tools.user_command")
 local function exercise(buffer)
   local function command()

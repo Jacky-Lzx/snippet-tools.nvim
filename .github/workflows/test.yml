@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 5
     strategy:
       matrix:
-        version: [v0.11.0, stable]
+        version: [v0.12.0, stable]
     steps:
       - uses: actions/checkout@v4
       - name: Install Neovim
@@ -19,7 +19,8 @@ jobs:
           tar -xzf "$RUNNER_TEMP/nvim.tar.gz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
       - run: nvim --version
-      - run: sh tests/run.sh --output "$RUNNER_TEMP/test-results"
+      - run: python3 tests/run.py fixtures
+      - run: sh tests/run.sh --locked --output "$RUNNER_TEMP/test-results"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

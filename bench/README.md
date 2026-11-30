@@ -10,8 +10,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 bench/compare.py \
 python3 bench/report.py bench/results/local/results.json
 ```
 
-Python 3.9+, Neovim, a POSIX PTY, local Unix sockets and `ps` are required. No
-Python packages or benchmark servers are needed. The **configured** track expects
+Python 3.9+, Neovim 0.12+, a POSIX PTY, local Unix sockets and `ps` are required.
+No Python packages or benchmark servers are needed. The isolated track uses a
+sibling `base-tools.nvim` checkout by default. Set `BASE_TOOLS_PATH` to use another
+checkout. The **configured** track expects
 the user's `integrations.snippets` dispatcher and test setup; use `--mode isolated`
 on other configurations. Run outside a socket-restricted sandbox: a failed socket
 or terminal handshake invalidates input measurements. Only benchmark Neovim child

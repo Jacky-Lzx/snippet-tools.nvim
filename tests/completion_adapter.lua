@@ -1,4 +1,3 @@
-vim.opt.rtp:prepend(vim.fn.getcwd())
 local bridge = require("snippet_tools.integrations.completion_tools")
 local opts = bridge.options()
 assert(not package.loaded.snippet_tools)

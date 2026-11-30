@@ -1,4 +1,3 @@
-vim.opt.rtp:prepend(vim.fn.getcwd())
 local plugin = require("snippet_tools")
 local options = { paths = {}, keymap = {} }
 local caller = vim.deepcopy(options)

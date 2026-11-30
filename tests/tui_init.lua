@@ -1,7 +1,4 @@
-vim.opt.runtimepath:prepend(vim.fn.getcwd())
-vim.o.swapfile = false
-vim.o.shadafile = "NONE"
-vim.o.termguicolors = true
+dofile("tests/minimal_init.lua")
 vim.o.timeoutlen = 200
 vim.o.ttimeoutlen = 30
 vim.bo.expandtab = true

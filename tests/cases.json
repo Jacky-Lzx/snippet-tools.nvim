@@ -4,7 +4,12 @@
     "unit",
     "ui"
   ],
-  "defaults": {},
+  "defaults": {
+    "BASE_TOOLS_PATH": "{root}/../base-tools.nvim"
+  },
+  "requires": [
+    "path:$BASE_TOOLS_PATH/lua/base_tools/user_command.lua"
+  ],
   "cases": [
     {
       "name": "docs",
@@ -39,7 +44,7 @@
         "{nvim}",
         "--headless",
         "-u",
-        "NONE",
+        "tests/minimal_init.lua",
         "-i",
         "NONE",
         "--noplugin",
@@ -47,6 +52,7 @@
         "tests/setup_contract.lua"
       ],
       "files": [
+        "tests/minimal_init.lua",
         "tests/setup_contract.lua"
       ],
       "timeout": 90
@@ -58,7 +64,7 @@
         "{nvim}",
         "--headless",
         "-u",
-        "NONE",
+        "tests/minimal_init.lua",
         "-i",
         "NONE",
         "--noplugin",
@@ -66,6 +72,7 @@
         "tests/command_ownership.lua"
       ],
       "files": [
+        "tests/minimal_init.lua",
         "tests/command_ownership.lua"
       ],
       "timeout": 90
@@ -253,16 +260,16 @@
         "{nvim}",
         "--headless",
         "-u",
-        "NONE",
+        "tests/minimal_init.lua",
         "-i",
         "NONE",
         "--noplugin",
         "-n",
-        "+set rtp^=.",
         "-l",
         "tests/completion_adapter.lua"
       ],
       "files": [
+        "tests/minimal_init.lua",
         "tests/completion_adapter.lua"
       ],
       "timeout": 90
@@ -278,6 +285,11 @@
     "tests/bench.lua": "Explicit fixture installation, benchmark or manual acceptance tool; see testing documentation"
   },
   "fixtures": {
+    "base-tools.nvim": {
+      "repository": "Jacky-Lzx/base-tools.nvim",
+      "revision": "1d165d4c90545aa8e948145982aff85b0f23a261",
+      "path": "$BASE_TOOLS_PATH"
+    },
     "completion-tools.nvim": {
       "repository": "Jacky-Lzx/completion-tools.nvim",
       "revision": "1e8c04216a6952295cad5c3514da2c85e119bbe7",

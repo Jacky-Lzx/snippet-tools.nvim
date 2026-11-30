@@ -1,6 +1,10 @@
-vim.opt.rtp:prepend(assert(vim.env.SNIPPET_BENCH_ROOT))
-if vim.env.SNIPPET_BENCH_ENGINE == "luasnip" then
+local root = assert(vim.env.SNIPPET_BENCH_ROOT)
+local engine = vim.env.SNIPPET_BENCH_ENGINE
+vim.opt.rtp:prepend(root)
+if engine == "luasnip" then
   vim.opt.rtp:append(assert(vim.env.SNIPPET_BENCH_LUASNIP))
+else
+  vim.opt.rtp:append(vim.env.BASE_TOOLS_PATH or vim.fs.joinpath(root, "..", "base-tools.nvim"))
 end
 vim.loader.enable()
 vim.o.swapfile = false
@@ -16,7 +20,6 @@ vim.o.hidden = true
 vim.bo.filetype = "bench"
 vim.bo.expandtab = true
 vim.bo.shiftwidth = 2
-local engine = vim.env.SNIPPET_BENCH_ENGINE
 if engine == "snippet-tools" then
   require("snippet_tools").setup({ keymap = false })
 else

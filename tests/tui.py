@@ -8,11 +8,15 @@ import select
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import termios
 import time
 
 root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root / "bench"))
+from rpc import answer_terminal
+
 with tempfile.TemporaryDirectory(prefix="snippet-tools-tui-") as temporary:
     state = Path(temporary) / "state.json"
     env = dict(os.environ, TERM="xterm-256color", SNIPPET_TUI_STATE=str(state),
@@ -25,6 +29,7 @@ with tempfile.TemporaryDirectory(prefix="snippet-tools-tui-") as temporary:
                              stdout=secondary, stderr=secondary, start_new_session=True)
     os.close(secondary)
     output = bytearray()
+    terminal_state = {}
     frames = []
 
     def wait(predicate, label):
@@ -33,7 +38,9 @@ with tempfile.TemporaryDirectory(prefix="snippet-tools-tui-") as temporary:
         while time.monotonic() < deadline:
             if select.select([primary], [], [], 0.01)[0]:
                 try:
-                    output.extend(os.read(primary, 65536))
+                    data = os.read(primary, 65536)
+                    output.extend(data)
+                    answer_terminal(primary, data, terminal_state)
                 except OSError:
                     break
             try:

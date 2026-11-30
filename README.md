@@ -10,7 +10,8 @@ A pure Lua snippet engine with programmable nodes and collections.
 
 ## Requirements
 
-Neovim **0.11+**. No required dependencies, native build or background process. Completion integration is optional.
+Neovim **0.12+** and [base-tools.nvim](https://github.com/Jacky-Lzx/base-tools.nvim).
+Completion integration is optional.
 
 ## Installation
 
@@ -19,6 +20,7 @@ With lazy.nvim:
 ```lua
 {
   "Jacky-Lzx/snippet-tools.nvim",
+  dependencies = { "Jacky-Lzx/base-tools.nvim" },
   main = "snippet_tools",
   opts = {
     keymap = { ["<Tab>"] = "expand_or_jump", ["<S-Tab>"] = "jump_backward" },
@@ -26,7 +28,7 @@ With lazy.nvim:
 }
 ```
 
-Or put this repository and its required dependencies on `runtimepath`, then call:
+Or put this repository and base-tools.nvim on `runtimepath`, then call:
 
 ```lua
 require("snippet_tools").setup({

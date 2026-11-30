@@ -2,8 +2,16 @@ local M = {}
 
 function M.check()
   vim.health.start("snippet-tools.nvim")
-  if vim.fn.has("nvim-0.11") == 0 then
-    vim.health.error("Neovim 0.11+ is required", { "Upgrade Neovim" })
+  if vim.fn.has("nvim-0.12") == 0 then
+    vim.health.error("Neovim 0.12+ is required", { "Upgrade Neovim" })
+    return
+  end
+  local ok, err = pcall(require, "base_tools.user_command")
+  if not ok then
+    vim.health.error(
+      "Could not load base-tools.nvim: " .. tostring(err),
+      { "Install or update base-tools.nvim" }
+    )
     return
   end
   local issues = {}

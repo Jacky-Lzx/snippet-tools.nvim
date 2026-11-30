@@ -7,7 +7,8 @@ The examples here illustrate particular workflows.
 
 ## Installation details
 
-Add this directory to your plugin manager or `runtimepath`, then call `setup()`.
+Load snippet-tools.nvim and base-tools.nvim through your plugin manager or
+add both to `runtimepath`, then call `setup()`.
 Requiring the module alone installs no mappings or automatic expansion handlers.
 
 ```lua
