@@ -21,7 +21,7 @@ vim.bo.filetype = "bench"
 vim.bo.expandtab = true
 vim.bo.shiftwidth = 2
 if engine == "snippet-tools" then
-  require("snippet_tools").setup({ keymap = false })
+  require("snippet_tools").setup({ keymap = { strategy = "replace" } })
 else
   require("luasnip").setup({
     enable_autosnippets = true,

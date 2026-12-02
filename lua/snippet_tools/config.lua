@@ -3,16 +3,16 @@ local validate = require("base_tools.config.validators")
 
 local disabled = validate.one_of({ false })
 local paths = validate.list_of(validate.nonempty_string())
-local actions = validate.one_of({
-  "expand_trigger",
-  "expand_or_jump",
-  "jump_forward",
-  "jump_backward",
-  "choice_next",
-  "choice_prev",
-  "select_choice",
-  "stop",
-})
+local actions = {
+  expand_trigger = true,
+  expand_or_jump = true,
+  jump_forward = true,
+  jump_backward = true,
+  choice_next = true,
+  choice_prev = true,
+  select_choice = true,
+  stop = true,
+}
 
 return config.new({
   auto = { default = true, validate = validate.type("boolean") },
@@ -21,7 +21,11 @@ return config.new({
   },
   keymap = {
     default = {},
-    validate = validate.any_of(disabled, validate.map_of(actions, validate.type("string"))),
+    replace = true,
+    validate = function(spec)
+      require("base_tools.keymap").resolve_config(spec, { name = "keymap", actions = actions })
+      return true
+    end,
   },
   paths = { default = {}, validate = paths },
   project = {

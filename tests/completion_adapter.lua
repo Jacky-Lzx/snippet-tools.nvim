@@ -35,7 +35,7 @@ print("Completion adapter: cold queries, first-use initialization and expansion 
 package.loaded["snippet_tools.bootstrap"] = nil
 package.loaded.snippet_tools = nil
 local real = require("snippet_tools")
-real.setup({ keymap = false, paths = {} })
+real.setup({ keymap = { strategy = "replace" }, paths = {} })
 real.add("all", { { trigger = "kept", body = "kept" } })
 local result2
 bridge.new().complete({ filetype = "lua", before = "", start_col = 0 }, function(value)

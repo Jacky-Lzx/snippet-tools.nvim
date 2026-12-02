@@ -15,12 +15,12 @@ Requiring the module alone installs no mappings or automatic expansion handlers.
 local s = require("snippet_tools")
 s.setup({
   paths = { vim.fn.stdpath("config") .. "/snippet-tools" },
-  keymap = {
+  keymap = { bindings = {
     ["<Tab>"] = "expand_or_jump",
     ["<S-Tab>"] = "jump_backward",
     ["<A-j>"] = "choice_next",
     ["<A-k>"] = "choice_prev",
-  },
+  } },
 })
 
 s.add("lua", {
@@ -37,8 +37,8 @@ body. Unhandled keys fall back to their previous global mappings or native keys;
 buffer-local mappings retain normal Neovim precedence. `dispose()` restores
 previous mappings when they are still owned by this plugin.
 
-Defaults are `{ auto = true, paths = {}, keymap = {} }`. Mappings are opt-in.
-Use `auto = false` to disable automatic triggers or `keymap = false` when a
+Defaults are `{ auto = true, paths = {}, keymap = { bindings = {} } }`. Mappings are opt-in. Set `keymap.bindings` to map a key to an action or a chain.
+Use `auto = false` to disable automatic triggers or omit bindings when a
 completion engine owns the keys.
 
 `enabled = function(ctx) return ... end` gates automatic and manual trigger
@@ -279,7 +279,7 @@ custom snippet engine interfaces; no changes to completion-tools are necessary.
 
 ```lua
 local s = require("snippet_tools")
-s.setup({ keymap = false, paths = { vim.fn.stdpath("config") .. "/snippet-tools" } })
+s.setup({ keymap = { strategy = "replace" }, paths = { vim.fn.stdpath("config") .. "/snippet-tools" } })
 
 local adapter = require("snippet_tools.integrations.completion_tools")
 require("completion_tools").setup(vim.tbl_deep_extend("force", {

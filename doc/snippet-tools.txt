@@ -17,7 +17,7 @@ Requires Neovim 0.12+ and base-tools.nvim 0.1.8+ on 'runtimepath'. Completion
 integration is optional.
 
 >lua
-    require("snippet_tools").setup({ keymap = { ["<Tab>"] = "expand_or_jump", ["<S-Tab>"] = "jump_backward" } })
+    require("snippet_tools").setup({ keymap = { bindings = { ["<Tab>"] = "expand_or_jump", ["<S-Tab>"] = "jump_backward" } } })
 <
 
 The example above selects a small working setup. Full defaults, options and
@@ -41,10 +41,10 @@ below.
 
 SETUP                                                    *snippet-tools-setup*
 
-Call require('snippet_tools').setup({ auto = true, paths = {}, keymap = {} }).
+Call require('snippet_tools').setup({ auto = true, paths = {}, keymap = { bindings = {} } }).
 Mappings are opt-in; requiring the module alone installs no mappings.
 
-keymap actions: expand_trigger, expand_or_jump, jump_forward, jump_backward,
+keymap.bindings maps keys to an action or action chain. Available actions: expand_trigger, expand_or_jump, jump_forward, jump_backward,
 choice_next, choice_prev, stop. Keys operate in Insert and Select modes and
 fall back to previous global mappings. dispose() restores mappings still owned
 by the plugin. Buffer-local mappings retain precedence.

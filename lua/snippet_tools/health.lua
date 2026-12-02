@@ -8,7 +8,7 @@ function M.check()
   end
   local ok, err = pcall(function()
     local version = require("base_tools").version
-    assert(vim.version.ge(version, "0.1.8"), "base-tools.nvim 0.1.8+ is required (found " .. version .. ")")
+    assert(vim.version.ge(version, "0.1.10"), "base-tools.nvim 0.1.10+ is required (found " .. version .. ")")
     require("base_tools.user_command")
   end)
   if not ok then

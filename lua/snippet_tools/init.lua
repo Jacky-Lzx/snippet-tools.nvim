@@ -219,6 +219,7 @@ function M.setup(options)
     "snippet-tools requires base-tools.nvim 0.1.8+"
   )
   options = require("snippet_tools.config"):resolve(options)
+  local bindings = keymap.resolve_config(options.keymap)
   local loader = require("snippet_tools.loader")
   local prepared = loader.prepare(options.paths, options.project)
   require("snippet_tools.display").resolve(options.ext_opts)
@@ -282,14 +283,29 @@ function M.setup(options)
       end
     end,
   })
-  for key, action in pairs(options.keymap or {}) do
+  for _, binding in ipairs(bindings) do
     for _, mode in ipairs({ "i", "s" }) do
       local cleanup, previous, installed
-      cleanup, previous, installed = keymap.install(mode, key, function()
-        if not M[action](action == "jump_backward" and -1 or nil) then
-          keymap.replay(installed.lhs, previous)
+      local descriptions = vim.tbl_map(function(action)
+        return type(action) == "string" and action or "custom action"
+      end, binding.actions)
+      cleanup, previous, installed = keymap.install(mode, binding.lhs, function()
+        for _, action in ipairs(binding.actions) do
+          local handled
+          if type(action) == "function" then
+            handled = action(M)
+          else
+            handled = M[action]()
+          end
+          if handled then
+            return
+          end
         end
-      end, { silent = true, desc = "snippet-tools " .. action })
+        keymap.replay(installed.lhs, previous)
+      end, {
+        silent = true,
+        desc = binding.desc or "snippet-tools " .. table.concat(descriptions, " / "),
+      })
       maps[#maps + 1] = cleanup
     end
   end

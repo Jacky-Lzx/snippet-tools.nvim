@@ -42,7 +42,7 @@ local function test(name, run)
     vim.cmd('enew!'); vim.bo.filetype='lua'; vim.bo.expandtab=true; vim.bo.shiftwidth=2
     vim.o.selection='inclusive'; notifications={}; vim.v.errmsg=''
     vim.notify=function(msg,level) notifications[#notifications+1]={msg=msg,level=level} end
-    s.setup({keymap={['<Tab>']='expand_or_jump',['<S-Tab>']='jump_backward',['<F6>']='choice_next',['<F7>']='choice_prev'}})
+    s.setup({keymap={ bindings = {['<Tab>']='expand_or_jump',['<S-Tab>']='jump_backward',['<F6>']='choice_next',['<F7>']='choice_prev'} }})
     vim.keymap.set({'i','s'},'<F5>',function() s.expand(fixture) end)
   ]])
   local ok, err = xpcall(run, debug.traceback)
@@ -563,7 +563,7 @@ local ok, err = xpcall(function()
       vim.fn.writefile({"return {{trigger='loaded',body='[${1:value}]$0'}}"},loader_dir..'/tex.lua')
       vim.fn.writefile({"error('unrelated filetype loaded')"},loader_dir..'/rust.lua')
       local s=require('snippet_tools');s.filetype_extend('lua',{'tex'})
-      s.setup({paths={loader_dir},keymap={['<Tab>']='expand_or_jump'}})
+      s.setup({paths={loader_dir},keymap={ bindings = {['<Tab>']='expand_or_jump'} }})
     ]])
     input("iloaded<Tab>X<Tab>!")
     wait("return vim.api.nvim_get_current_line()=='[X]!'")
@@ -580,14 +580,14 @@ local ok, err = xpcall(function()
     lua([[
       local s=require('snippet_tools');s.dispose()
       vim.keymap.set('i','<Tab>',function()return 'ORIGINAL'end,{expr=true})
-      s.setup({keymap={['<Tab>']='expand_or_jump'}})
+      s.setup({keymap={ bindings = {['<Tab>']='expand_or_jump'} }})
     ]])
     input("i<Tab>")
     wait("return vim.api.nvim_get_current_line()=='ORIGINAL'")
     lua([[
       local s=require('snippet_tools');s.dispose()
       assert(vim.fn.maparg('<Tab>','i',false,true).expr==1)
-      s.setup({keymap={['<Tab>']='expand_or_jump'}})
+      s.setup({keymap={ bindings = {['<Tab>']='expand_or_jump'} }})
       replacement=function()return 'NEW'end
       vim.keymap.set('i','<Tab>',replacement,{expr=true});s.dispose()
       assert(vim.fn.maparg('<Tab>','i',false,true).callback==replacement)
@@ -599,7 +599,7 @@ local ok, err = xpcall(function()
       local s=require('snippet_tools');s.dispose()
       vim.keymap.set('i','<F9>',function()return '<Left>'end,{expr=true})
       vim.keymap.set('i','<F10>',function()return '<Left>'end,{expr=true,replace_keycodes=false})
-      s.setup({keymap={['<F9>']='expand_or_jump',['<F10>']='expand_or_jump'}})
+      s.setup({keymap={ bindings = {['<F9>']='expand_or_jump',['<F10>']='expand_or_jump'} }})
     ]])
     input("iab<F9>X<F10>Y<Esc>")
     wait("return vim.api.nvim_get_current_line()=='aX<Left>Yb' and vim.fn.mode()=='n'")
@@ -612,7 +612,7 @@ local ok, err = xpcall(function()
   test("actual Beamer example links widths and edits both column bodies", function()
     lua([[
       local s=require('snippet_tools');vim.bo.filetype='tex'
-      s.setup({paths={vim.fn.getcwd()..'/examples'},keymap={['<Tab>']='expand_or_jump'}})
+      s.setup({paths={vim.fn.getcwd()..'/examples'},keymap={ bindings = {['<Tab>']='expand_or_jump'} }})
     ]])
     input("icolumns<Tab>60<Tab>Left<Tab>Right<Tab>!")
     wait("return vim.api.nvim_get_current_line()=='\\\\end{columns}!'")
@@ -625,7 +625,7 @@ local ok, err = xpcall(function()
   test("actual Markdown example expands pattern captures into editable cells", function()
     lua([[
       local s=require('snippet_tools');vim.bo.filetype='markdown'
-      s.setup({paths={vim.fn.getcwd()..'/examples'},keymap={['<Tab>']='expand_or_jump'}})
+      s.setup({paths={vim.fn.getcwd()..'/examples'},keymap={ bindings = {['<Tab>']='expand_or_jump'} }})
     ]])
     input("itable2x2 A<Tab>B<Tab>C<Tab>D<Tab>!")
     wait("return vim.api.nvim_get_current_line()=='!'")
@@ -725,7 +725,7 @@ local ok, err = xpcall(function()
   local function configure_display()
     lua([[
       require('snippet_tools').setup({
-        keymap={['<Tab>']='jump_forward',['<S-Tab>']='jump_backward',['<F6>']='choice_next'},
+        keymap={ bindings = {['<Tab>']='jump_forward',['<S-Tab>']='jump_backward',['<F6>']='choice_next'} },
         ext_opts={
           insert={
             passive={virt_text={{'i','Comment'}},sign_text='i',sign_hl_group='Comment'},
@@ -940,7 +940,7 @@ local ok, err = xpcall(function()
     lua("vim.opt.runtimepath:append(...)", completion)
     test("completion-tools accepts Lua definitions and preserves one undo transaction", function()
       lua([[
-        local s=require('snippet_tools');s.setup({keymap=false})
+        local s=require('snippet_tools');s.setup({keymap={ strategy = "replace" }})
         s.add('lua',{{trigger='hello',body='hello ${1:world} / $1$0',description='Greeting'}})
         local opts=require('snippet_tools.integrations.completion_tools').options()
         opts.sources={'snippets'}
@@ -956,7 +956,7 @@ local ok, err = xpcall(function()
         lua(
           [[
           local mode=...
-          local s=require('snippet_tools');s.setup({keymap=false})
+          local s=require('snippet_tools');s.setup({keymap={ strategy = "replace" }})
           local opts=require('snippet_tools.integrations.completion_tools').options()
           opts.sources={'fixture'}; opts.providers.fixture={complete=function(_,cb)
             cb({items={{label='block',insertText='block\n\t${1:value}\n$0',insertTextFormat=2,insertTextMode=mode}}})

@@ -14,10 +14,12 @@ local function setup(ext_opts)
   s.setup({
     ext_opts = ext_opts,
     keymap = {
-      ["<Tab>"] = "expand_or_jump",
-      ["<S-Tab>"] = "jump_backward",
-      ["<F6>"] = "choice_next",
-      ["<F7>"] = "choice_prev",
+      bindings = {
+        ["<Tab>"] = "expand_or_jump",
+        ["<S-Tab>"] = "jump_backward",
+        ["<F6>"] = "choice_next",
+        ["<F7>"] = "choice_prev",
+      },
     },
   })
 end
@@ -40,7 +42,10 @@ function _G.snippet_tui_reset(kind)
     vim.fn.writefile({ "return {{trigger='pj',body='[${1:value}]=${1}$0'}}" }, file)
     trust_file(file)
     vim.api.nvim_buf_set_name(0, root .. "/main.lua")
-    s.setup({ project = { root = root, paths = { "snippets" } }, keymap = { ["<Tab>"] = "expand_or_jump" } })
+    s.setup({
+      project = { root = root, paths = { "snippets" } },
+      keymap = { bindings = { ["<Tab>"] = "expand_or_jump" } },
+    })
     s.add("lua", { { trigger = "pj", body = "global:${1:outside}$0" } })
     vim.keymap.set("i", "<F8>", function()
       vim.fn.writefile({ "return {{trigger='pj',body='<${1:new}>$0'}}" }, file)
@@ -110,7 +115,7 @@ function _G.snippet_tui_reset(kind)
       or "[$1]-[$2]-$0"
   elseif kind == "completion" then
     vim.opt.runtimepath:append(vim.env.COMPLETION_TOOLS_PATH)
-    s.setup({ keymap = false })
+    s.setup({ keymap = { strategy = "replace" } })
     s.add("lua", { { trigger = "greet", body = "hello ${1:world} / $1$0" } })
     local opts = require("snippet_tools.integrations.completion_tools").options()
     opts.sources = { "snippets" }

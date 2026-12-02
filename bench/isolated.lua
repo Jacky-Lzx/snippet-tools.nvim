@@ -17,7 +17,7 @@ local s = require(engine == "snippet-tools" and "snippet_tools" or "luasnip")
 local require_ms = (clock() - start) / 1e6
 start = clock()
 if engine == "snippet-tools" then
-  s.setup({ keymap = false })
+  s.setup({ keymap = { strategy = "replace" } })
 else
   s.setup({
     enable_autosnippets = true,

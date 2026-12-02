@@ -53,7 +53,7 @@ eq(
 local variables = require("snippet_tools.variables")
 eq("", variables.snapshot().TM_CURRENT_WORD)
 local engine = require("snippet_tools")
-engine.setup({ keymap = false })
+engine.setup({ keymap = { strategy = "replace" } })
 eq(true, engine.expand("${TM_CURRENT_WORD:fallback}"))
 eq("fallback", vim.api.nvim_get_current_line())
 engine.stop()

@@ -78,7 +78,7 @@ vim.env.SNIPPET_TEST_PROJECT_NAME = "project"
 s.setup({
   paths = { "$SNIPPET_TEST_SOURCES/global" },
   project = { root = "$SNIPPET_TEST_SOURCES/project", paths = { "snippets" } },
-  keymap = false,
+  keymap = { strategy = "replace" },
 })
 
 case("untrusted project Lua stays unexecuted and is not prompted on every input", function()
@@ -203,7 +203,7 @@ case(
   "reconfiguration removes loader-owned collections and retains manually registered definitions",
   function()
     s.add("all", { { trigger = "manual", body = "manual" } }, { key = "manual" })
-    s.setup({ paths = { global }, keymap = false })
+    s.setup({ paths = { global }, keymap = { strategy = "replace" } })
     buffer(project .. "/reset.lua")
     assert(find("manual") and not find("everywhere"))
     assert(find("same").root == nil)
@@ -217,7 +217,11 @@ case("view then trust and reload works without reentrant project execution", fun
     definitions,
     "_G.view_executed=true; require('snippet_tools').available(); return {{trigger='viewed',body='ok'}}"
   )
-  s.setup({ paths = { global }, project = { root = project, paths = { "snippets" } }, keymap = false })
+  s.setup({
+    paths = { global },
+    project = { root = project, paths = { "snippets" } },
+    keymap = { strategy = "replace" },
+  })
   local count = 0
   vim.fn.confirm = function()
     count = count + 1
