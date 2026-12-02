@@ -10,7 +10,7 @@ A pure Lua snippet engine with programmable nodes and collections.
 
 ## Requirements
 
-Neovim **0.12+** and [base-tools.nvim 0.1.10+](https://github.com/Jacky-Lzx/base-tools.nvim).
+Neovim **0.12+** and [base-tools.nvim 0.1.11+](https://github.com/Jacky-Lzx/base-tools.nvim).
 Completion integration is optional.
 
 ## Installation

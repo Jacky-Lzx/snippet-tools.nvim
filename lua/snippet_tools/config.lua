@@ -22,10 +22,7 @@ return config.new({
   keymap = {
     default = {},
     replace = true,
-    validate = function(spec)
-      require("base_tools.keymap").resolve_config(spec, { name = "keymap", actions = actions })
-      return true
-    end,
+    validate = validate.keymap({ actions = actions }),
   },
   paths = { default = {}, validate = paths },
   project = {

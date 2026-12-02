@@ -215,8 +215,8 @@ end
 function M.setup(options)
   assert(vim.fn.has("nvim-0.12") == 1, "snippet-tools requires Neovim 0.12+")
   assert(
-    vim.version.ge(require("base_tools").version, "0.1.8"),
-    "snippet-tools requires base-tools.nvim 0.1.8+"
+    vim.version.ge(require("base_tools").version, "0.1.11"),
+    "snippet-tools requires base-tools.nvim 0.1.11+"
   )
   options = require("snippet_tools.config"):resolve(options)
   local bindings = keymap.resolve_config(options.keymap)
